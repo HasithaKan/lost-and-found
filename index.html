@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Lost & Found Management System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: inline-block;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: none;
+        }
+
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        button {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(5px);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group.full-width {
+            flex: 100%;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            flex: 1;
+            min-width: 150px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .stat-label {
+            color: #2c3e50;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .items-list {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .item-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .item-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .item-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .item-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .status-found {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-issued-to-staff {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-issued-to-guest {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .item-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            background: rgba(52, 152, 219, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9em;
+        }
+
+        .detail-value {
+            color: #34495e;
+            margin-top: 2px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9em;
+            border-radius: 20px;
+        }
+
+        .btn-print {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        }
+
+        .btn-delete {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .btn-setup {
+            background: linear-gradient(45deg, #34495e, #2c3e50);
+        }
+
+        .no-items {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .print-area {
+            display: none;
+        }
+
+        .hotel-info-display {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .hotel-info-display h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .hotel-info-display p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-area, .print-area * {
+                visibility: visible;
+            }
+            .print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                display: block !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .stats {
+                flex-direction: column;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .item-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏨 Hotel Lost & Found Management System</h1>
+        
+        <div class="controls">
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" accept=".xlsx,.xls" />
+                <label for="fileInput" class="file-input-label">📂 Load Excel File</label>
+            </div>
+            <button onclick="downloadExcel()">💾 Download Excel</button>
+            <button onclick="clearData()">🗑️ Clear All</button>
+            <button class="btn-setup" onclick="showTab('hotel-setup')">🏨 Hotel Setup</button>
+            <div style="margin-left: auto; color: #2c3e50; font-size: 12px; font-style: italic;">
+                Powered by <strong>SWAG Solutions</strong>
+            </div>
+        </div>
+
+        <div id="hotelInfoDisplay" class="hotel-info-display" style="display: none;">
+            <h2 id="displayHotelName"></h2>
+            <p id="displayHotelAddress"></p>
+            <p id="displayHotelContact"></p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalItems">0</div>
+                <div class="stat-label">Total Items</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="foundItems">0</div>
+                <div class="stat-label">Found Items</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="staffIssued">0</div>
+                <div class="stat-label">Issued to Staff</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="guestIssued">0</div>
+                <div class="stat-label">Issued to Guest</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('add-item')">📝 Add New Item</div>
+            <div class="tab" onclick="showTab('issue-staff')">👨‍💼 Issue to Staff</div>
+            <div class="tab" onclick="showTab('issue-guest')">👤 Issue to Guest</div>
+            <div class="tab" onclick="showTab('hotel-setup')">🏨 Hotel Setup</div>
+        </div>
+
+        <div id="hotel-setup" class="tab-content">
+            <div class="form-container">
+                <h2>Hotel Information Setup</h2>
+                <form id="hotelSetupForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="hotelName">Hotel Name *</label>
+                            <input type="text" id="hotelName" required placeholder="e.g., Grand Hotel">
+                        </div>
+                        <div class="form-group">
+                            <label for="hotelAddress">Hotel Address *</label>
+                            <input type="text" id="hotelAddress" required placeholder="123 Hotel Street, City, Country">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="hotelPhone">Phone Number *</label>
+                            <input type="tel" id="hotelPhone" required placeholder="+1-234-567-8900">
+                        </div>
+                        <div class="form-group">
+                            <label for="hotelEmail">Email Address *</label>
+                            <input type="email" id="hotelEmail" required placeholder="info@grandhotel.com">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="hotelWebsite">Website</label>
+                            <input type="text" id="hotelWebsite" placeholder="www.grandhotel.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="lostFoundDept">Lost & Found Department</label>
+                            <input type="text" id="lostFoundDept" placeholder="Lost & Found Department">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="hotelLogo">Hotel Logo (Upload Image)</label>
+                            <input type="file" id="hotelLogo" accept="image/*">
+                            <small style="color: #666; font-size: 12px;">Recommended: PNG/JPG, max 2MB</small>
+                        </div>
+                    </div>
+                    <button type="submit">💾 Save Hotel Information</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="add-item" class="tab-content active">
+            <div class="form-container">
+                <h2>Add New Lost Item</h2>
+                <form id="addItemForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemName">Item Name *</label>
+                            <input type="text" id="itemName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemCategory">Category</label>
+                            <select id="itemCategory">
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Jewelry">Jewelry</option>
+                                <option value="Documents">Documents</option>
+                                <option value="Keys">Keys</option>
+                                <option value="Personal Items">Personal Items</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="foundLocation">Found Location</label>
+                            <input type="text" id="foundLocation" placeholder="e.g., Room 205, Lobby, Restaurant">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="foundDate">Found Date *</label>
+                            <input type="date" id="foundDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="foundTime">Found Time</label>
+                            <input type="time" id="foundTime">
+                        </div>
+                        <div class="form-group">
+                            <label for="foundBy">Found By (Staff Name)</label>
+                            <input type="text" id="foundBy" placeholder="Staff member name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemDepartment">Department</label>
+                            <input type="text" id="itemDepartment" placeholder="e.g., Housekeeping, Front Desk">
+                        </div>
+                        <div class="form-group">
+                            <label for="reportDesigner">Report Designer Name *</label>
+                            <input type="text" id="reportDesigner" required placeholder="Name of person creating report">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="receivedByName">Received By (L&F Staff Name) *</label>
+                            <input type="text" id="receivedByName" required placeholder="Lost & Found staff receiving item">
+                        </div>
+                        <div class="form-group">
+                            <label for="receivedByEmployeeId">Receiver Employee ID</label>
+                            <input type="text" id="receivedByEmployeeId" placeholder="Employee number">
+                        </div>
+                        <div class="form-group">
+                            <label for="receivedByDepartment">Receiver Department</label>
+                            <input type="text" id="receivedByDepartment" value="Lost & Found" placeholder="Lost & Found">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="receivedByPhone">Receiver Phone</label>
+                            <input type="tel" id="receivedByPhone" placeholder="Contact number">
+                        </div>
+                        <div class="form-group">
+                            <label for="receivedByEmail">Receiver Email</label>
+                            <input type="email" id="receivedByEmail" placeholder="Email address">
+                        </div>
+                        <div class="form-group">
+                            <label for="receivedDate">Received Date *</label>
+                            <input type="date" id="receivedDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="receivedTime">Received Time</label>
+                            <input type="time" id="receivedTime">
+                        </div>
+                        <div class="form-group">
+                            <label for="handedOverByAdd">Handed Over By</label>
+                            <input type="text" id="handedOverByAdd" placeholder="Name of person handing over item">
+                        </div>
+                        <div class="form-group">
+                            <label for="authorizedByAdd">Authorized By</label>
+                            <input type="text" id="authorizedByAdd" placeholder="Name of authorizing person">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="itemDescription">Item Description</label>
+                            <textarea id="itemDescription" rows="3" placeholder="Detailed description of the item..."></textarea>
+                        </div>
+                    </div>
+                    <button type="submit">✅ Add Item</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="issue-staff" class="tab-content">
+            <div class="form-container">
+                <h2>Issue Item to Staff</h2>
+                <form id="issueStaffForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="staffItemId">Select Item *</label>
+                            <select id="staffItemId" required>
+                                <option value="">Select an item to issue</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="staffName">Staff Name *</label>
+                            <input type="text" id="staffName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="staffDepartment">Department</label>
+                            <input type="text" id="staffDepartment" placeholder="e.g., Housekeeping, Front Desk">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="staffEmployeeId">Employee ID</label>
+                            <input type="text" id="staffEmployeeId" placeholder="Staff employee number">
+                        </div>
+                        <div class="form-group">
+                            <label for="staffPhone">Phone Number</label>
+                            <input type="tel" id="staffPhone" placeholder="Staff contact number">
+                        </div>
+                        <div class="form-group">
+                            <label for="staffEmail">Email</label>
+                            <input type="email" id="staffEmail" placeholder="Staff email">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="staffIssueDate">Issue Date *</label>
+                            <input type="date" id="staffIssueDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="staffIssueTime">Issue Time</label>
+                            <input type="time" id="staffIssueTime">
+                        </div>
+                        <div class="form-group">
+                            <label for="staffReason">Reason</label>
+                            <input type="text" id="staffReason" placeholder="e.g., For disposal, Investigation">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="handedOverBy">Handed Over By *</label>
+                            <input type="text" id="handedOverBy" required placeholder="Name of person handing over item">
+                        </div>
+                        <div class="form-group">
+                            <label for="authorizedBy">Authorized By *</label>
+                            <input type="text" id="authorizedBy" required placeholder="Name of authorizing person">
+                        </div>
+                    </div>
+                    <button type="submit">👨‍💼 Issue to Staff</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="issue-guest" class="tab-content">
+            <div class="form-container">
+                <h2>Issue Item to Guest</h2>
+                <form id="issueGuestForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="guestItemId">Select Item *</label>
+                            <select id="guestItemId" required>
+                                <option value="">Select an item to issue</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="guestName">Guest Name *</label>
+                            <input type="text" id="guestName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="guestRoom">Room Number</label>
+                            <input type="text" id="guestRoom" placeholder="e.g., 205">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="guestPhone">Phone Number</label>
+                            <input type="tel" id="guestPhone" placeholder="Guest contact number">
+                        </div>
+                        <div class="form-group">
+                            <label for="guestEmail">Email</label>
+                            <input type="email" id="guestEmail" placeholder="Guest email">
+                        </div>
+                        <div class="form-group">
+                            <label for="guestId">ID Number</label>
+                            <input type="text" id="guestId" placeholder="Guest ID/Passport number">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="guestIssueDate">Issue Date *</label>
+                            <input type="date" id="guestIssueDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="guestIssueTime">Issue Time</label>
+                            <input type="time" id="guestIssueTime">
+                        </div>
+                        <div class="form-group">
+                            <label for="issuedBy">Issued By (Staff Name)</label>
+                            <input type="text" id="issuedBy" placeholder="Staff member name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="handedOverByGuest">Handed Over By *</label>
+                            <input type="text" id="handedOverByGuest" required placeholder="Name of person handing over item">
+                        </div>
+                        <div class="form-group">
+                            <label for="authorizedByGuest">Authorized By *</label>
+                            <input type="text" id="authorizedByGuest" required placeholder="Name of authorizing person">
+                        </div>
+                    </div>
+                    <button type="submit">👤 Issue to Guest</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="items-list">
+            <h2>Lost & Found Items</h2>
+            <div id="itemsContainer">
+                <div class="no-items">No items found. Add your first item above!</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="print-area" id="printArea"></div>
+
+    <script>
+        let items = [];
+        let hotelInfo = {};
+        let hotelLogoDataUrl = null;
+
+        window.onload = function() {
+            loadHotelInfo();
+            setDefaultDates();
+            updateDisplay();
+        };
+
+        function loadHotelInfo() {
+            const stored = localStorage.getItem('hotelInfo');
+            if (stored) {
+                hotelInfo = JSON.parse(stored);
+                displayHotelInfo();
+                if (hotelInfo.name) document.getElementById('hotelName').value = hotelInfo.name;
+                if (hotelInfo.address) document.getElementById('hotelAddress').value = hotelInfo.address;
+                if (hotelInfo.phone) document.getElementById('hotelPhone').value = hotelInfo.phone;
+                if (hotelInfo.email) document.getElementById('hotelEmail').value = hotelInfo.email;
+                if (hotelInfo.website) document.getElementById('hotelWebsite').value = hotelInfo.website;
+                if (hotelInfo.department) document.getElementById('lostFoundDept').value = hotelInfo.department;
+            }
+            
+            const storedLogo = localStorage.getItem('hotelLogo');
+            if (storedLogo) {
+                hotelLogoDataUrl = storedLogo;
+            }
+        }
+
+        function saveHotelInfo() {
+            localStorage.setItem('hotelInfo', JSON.stringify(hotelInfo));
+            if (hotelLogoDataUrl) {
+                localStorage.setItem('hotelLogo', hotelLogoDataUrl);
+            }
+        }
+
+        function displayHotelInfo() {
+            if (hotelInfo.name) {
+                document.getElementById('displayHotelName').textContent = hotelInfo.name;
+                document.getElementById('displayHotelAddress').textContent = hotelInfo.address;
+                document.getElementById('displayHotelContact').textContent = `Phone: ${hotelInfo.phone} | Email: ${hotelInfo.email}`;
+                document.getElementById('hotelInfoDisplay').style.display = 'block';
+            }
+        }
+
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            const now = new Date().toTimeString().split(' ')[0].substring(0, 5);
+            
+            document.getElementById('foundDate').value = today;
+            document.getElementById('foundTime').value = now;
+            document.getElementById('receivedDate').value = today;
+            document.getElementById('receivedTime').value = now;
+            document.getElementById('staffIssueDate').value = today;
+            document.getElementById('staffIssueTime').value = now;
+            document.getElementById('guestIssueDate').value = today;
+            document.getElementById('guestIssueTime').value = now;
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+            
+            updateItemSelects();
+        }
+
+        document.getElementById('hotelSetupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            hotelInfo = {
+                name: document.getElementById('hotelName').value,
+                address: document.getElementById('hotelAddress').value,
+                phone: document.getElementById('hotelPhone').value,
+                email: document.getElementById('hotelEmail').value,
+                website: document.getElementById('hotelWebsite').value,
+                department: document.getElementById('lostFoundDept').value || 'Lost & Found Department'
+            };
+            
+            const logoFile = document.getElementById('hotelLogo').files[0];
+            if (logoFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    hotelLogoDataUrl = e.target.result;
+                    saveHotelInfo();
+                    displayHotelInfo();
+                    alert('Hotel information and logo saved successfully!');
+                };
+                reader.readAsDataURL(logoFile);
+            } else {
+                saveHotelInfo();
+                displayHotelInfo();
+                alert('Hotel information saved successfully!');
+            }
+        });
+
+        document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+        document.getElementById('addItemForm').addEventListener('submit', handleAddItem);
+        document.getElementById('issueStaffForm').addEventListener('submit', handleIssueStaff);
+        document.getElementById('issueGuestForm').addEventListener('submit', handleIssueGuest);
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    items = jsonData.map((row, index) => ({
+                        id: index + 1,
+                        name: row.ItemName || row.name || '',
+                        category: row.Category || row.category || '',
+                        description: row.Description || row.description || '',
+                        foundLocation: row.FoundLocation || row.foundLocation || '',
+                        foundDate: row.FoundDate || row.foundDate || '',
+                        foundTime: row.FoundTime || row.foundTime || '',
+                        foundBy: row.FoundBy || row.foundBy || '',
+                        department: row.Department || row.department || '',
+                        reportDesigner: row.ReportDesigner || row.reportDesigner || '',
+                        receiverDetails: row.ReceiverDetails ? JSON.parse(row.ReceiverDetails) : null,
+                        handedOverBy: row.HandedOverBy || row.handedOverBy || '',
+                        authorizedBy: row.AuthorizedBy || row.authorizedBy || '',
+                        status: row.Status || row.status || 'Found',
+                        issuedTo: row.IssuedTo || row.issuedTo || '',
+                        issuedDate: row.IssuedDate || row.issuedDate || '',
+                        issuedTime: row.IssuedTime || row.issuedTime || '',
+                        recipientDetails: row.RecipientDetails ? JSON.parse(row.RecipientDetails) : null,
+                        guestDetails: row.GuestDetails || row.guestDetails || ''
+                    }));
+                    
+                    updateDisplay();
+                };
+                reader.readAsArrayBuffer(file);
+            }
+        }
+
+        function handleAddItem(event) {
+            event.preventDefault();
+            
+            const newItem = {
+                id: items.length > 0 ? Math.max(...items.map(t => t.id)) + 1 : 1,
+                name: document.getElementById('itemName').value,
+                category: document.getElementById('itemCategory').value,
+                description: document.getElementById('itemDescription').value,
+                foundLocation: document.getElementById('foundLocation').value,
+                foundDate: document.getElementById('foundDate').value,
+                foundTime: document.getElementById('foundTime').value,
+                foundBy: document.getElementById('foundBy').value,
+                department: document.getElementById('itemDepartment').value,
+                reportDesigner: document.getElementById('reportDesigner').value,
+                receiverDetails: {
+                    name: document.getElementById('receivedByName').value,
+                    employeeId: document.getElementById('receivedByEmployeeId').value,
+                    department: document.getElementById('receivedByDepartment').value,
+                    phone: document.getElementById('receivedByPhone').value,
+                    email: document.getElementById('receivedByEmail').value,
+                    receivedDate: document.getElementById('receivedDate').value,
+                    receivedTime: document.getElementById('receivedTime').value
+                },
+                handedOverBy: document.getElementById('handedOverByAdd').value,
+                authorizedBy: document.getElementById('authorizedByAdd').value,
+                status: 'Found',
+                issuedTo: '',
+                issuedDate: '',
+                issuedTime: '',
+                recipientDetails: null,
+                guestDetails: ''
+            };
+            
+            items.push(newItem);
+            document.getElementById('addItemForm').reset();
+            setDefaultDates();
+            updateDisplay();
+        }
+
+        function handleIssueStaff(event) {
+            event.preventDefault();
+            
+            const itemId = parseInt(document.getElementById('staffItemId').value);
+            const item = items.find(i => i.id === itemId);
+            
+            if (item) {
+                item.status = 'Issued to Staff';
+                item.issuedTo = document.getElementById('staffName').value;
+                item.issuedDate = document.getElementById('staffIssueDate').value;
+                item.issuedTime = document.getElementById('staffIssueTime').value;
+                item.handedOverBy = document.getElementById('handedOverBy').value;
+                item.authorizedBy = document.getElementById('authorizedBy').value;
+                item.recipientDetails = {
+                    type: 'staff',
+                    name: document.getElementById('staffName').value,
+                    department: document.getElementById('staffDepartment').value,
+                    employeeId: document.getElementById('staffEmployeeId').value,
+                    phone: document.getElementById('staffPhone').value,
+                    email: document.getElementById('staffEmail').value,
+                    reason: document.getElementById('staffReason').value
+                };
+                item.guestDetails = `Department: ${document.getElementById('staffDepartment').value}, Employee ID: ${document.getElementById('staffEmployeeId').value}, Phone: ${document.getElementById('staffPhone').value}, Email: ${document.getElementById('staffEmail').value}, Reason: ${document.getElementById('staffReason').value}`;
+                
+                document.getElementById('issueStaffForm').reset();
+                setDefaultDates();
+                updateDisplay();
+            }
+        }
+
+        function handleIssueGuest(event) {
+            event.preventDefault();
+            
+            const itemId = parseInt(document.getElementById('guestItemId').value);
+            const item = items.find(i => i.id === itemId);
+            
+            if (item) {
+                item.status = 'Issued to Guest';
+                item.issuedTo = document.getElementById('guestName').value;
+                item.issuedDate = document.getElementById('guestIssueDate').value;
+                item.issuedTime = document.getElementById('guestIssueTime').value;
+                item.handedOverBy = document.getElementById('handedOverByGuest').value;
+                item.authorizedBy = document.getElementById('authorizedByGuest').value;
+                item.recipientDetails = {
+                    type: 'guest',
+                    name: document.getElementById('guestName').value,
+                    room: document.getElementById('guestRoom').value,
+                    phone: document.getElementById('guestPhone').value,
+                    email: document.getElementById('guestEmail').value,
+                    idNumber: document.getElementById('guestId').value,
+                    issuedBy: document.getElementById('issuedBy').value
+                };
+                item.guestDetails = `Room: ${document.getElementById('guestRoom').value}, Phone: ${document.getElementById('guestPhone').value}, Email: ${document.getElementById('guestEmail').value}, ID: ${document.getElementById('guestId').value}, Issued By: ${document.getElementById('issuedBy').value}`;
+                
+                document.getElementById('issueGuestForm').reset();
+                setDefaultDates();
+                updateDisplay();
+            }
+        }
+
+        function updateItemSelects() {
+            const foundItems = items.filter(item => item.status === 'Found');
+            const staffSelect = document.getElementById('staffItemId');
+            const guestSelect = document.getElementById('guestItemId');
+            
+            const options = foundItems.map(item => 
+                `<option value="${item.id}">${item.name} - ${item.category} (${item.foundLocation})</option>`
+            ).join('');
+            
+            staffSelect.innerHTML = '<option value="">Select an item to issue</option>' + options;
+            guestSelect.innerHTML = '<option value="">Select an item to issue</option>' + options;
+        }
+
+        function updateDisplay() {
+            updateStats();
+            updateItemsList();
+            updateItemSelects();
+        }
+
+        function updateStats() {
+            const total = items.length;
+            const found = items.filter(item => item.status === 'Found').length;
+            const staff = items.filter(item => item.status === 'Issued to Staff').length;
+            const guest = items.filter(item => item.status === 'Issued to Guest').length;
+            
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('foundItems').textContent = found;
+            document.getElementById('staffIssued').textContent = staff;
+            document.getElementById('guestIssued').textContent = guest;
+        }
+
+        function updateItemsList() {
+            const container = document.getElementById('itemsContainer');
+            
+            if (items.length === 0) {
+                container.innerHTML = '<div class="no-items">No items found. Add your first item above!</div>';
+                return;
+            }
+            
+            container.innerHTML = items.map(item => `
+                <div class="item-card">
+                    <div class="item-header">
+                        <div class="item-title">${item.name}</div>
+                        <div class="item-status status-${item.status.toLowerCase().replace(/\s+/g, '-')}">${item.status}</div>
+                    </div>
+                    <div class="item-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Category</div>
+                            <div class="detail-value">${item.category}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Found Location</div>
+                            <div class="detail-value">${item.foundLocation}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Found Date</div>
+                            <div class="detail-value">${item.foundDate} ${item.foundTime}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Found By</div>
+                            <div class="detail-value">${item.foundBy}</div>
+                        </div>
+                        ${item.receiverDetails ? `
+                        <div class="detail-item">
+                            <div class="detail-label">Received By (L&F)</div>
+                            <div class="detail-value">${item.receiverDetails.name}</div>
+                        </div>` : ''}
+                        ${item.issuedTo ? `
+                        <div class="detail-item">
+                            <div class="detail-label">Issued To</div>
+                            <div class="detail-value">${item.issuedTo}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Issue Date</div>
+                            <div class="detail-value">${item.issuedDate} ${item.issuedTime}</div>
+                        </div>` : ''}
+                    </div>
+                    ${item.description ? `<div style="margin-bottom: 15px;"><strong>Description:</strong> ${item.description}</div>` : ''}
+                    <div class="item-actions">
+                        <button class="btn-small btn-print" onclick="printItem(${item.id})">🖨️ Print Receipt</button>
+                        <button class="btn-small btn-delete" onclick="deleteItem(${item.id})">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function printItem(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+            
+            const currentDate = new Date();
+            const printContent = `
+                <div style="width: 210mm; min-height: 297mm; padding: 15mm; font-family: Arial, sans-serif; box-sizing: border-box; background: white; margin: 0; color: #000;">
+                    <div style="display: flex; align-items: center; margin-bottom: 25px; border-bottom: 3px solid #2c3e50; padding-bottom: 15px;">
+                        ${hotelLogoDataUrl ? `
+                        <div style="width: 70px; height: 70px; margin-right: 15px; flex-shrink: 0;">
+                            <img src="${hotelLogoDataUrl}" alt="Hotel Logo" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%; border: 2px solid #3498db;">
+                        </div>
+                        ` : `
+                        <div style="width: 70px; height: 70px; background: linear-gradient(45deg, #3498db, #2c3e50); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; flex-shrink: 0;">
+                            <span style="color: white; font-size: 20px; font-weight: bold;">🏨</span>
+                        </div>
+                        `}
+                        <div style="flex: 1;">
+                            <h1 style="margin: 0; color: #2c3e50; font-size: 24px; font-weight: bold;">${hotelInfo.name || 'GRAND HOTEL'}</h1>
+                            <h2 style="margin: 3px 0 0 0; color: #3498db; font-size: 16px; font-weight: normal;">${hotelInfo.department || 'Lost & Found Department'}</h2>
+                            <p style="margin: 3px 0 0 0; color: #666; font-size: 11px;">${hotelInfo.address || 'Hotel Address'}</p>
+                            <p style="margin: 2px 0 0 0; color: #666; font-size: 11px;">
+                                Phone: ${hotelInfo.phone || '+1-234-567-8900'} | Email: ${hotelInfo.email || 'info@grandhotel.com'}
+                                ${hotelInfo.website ? ` | Web: ${hotelInfo.website}` : ''}
+                            </p>
+                        </div>
+                        <div style="text-align: right; color: #666; font-size: 11px;">
+                            <p style="margin: 0;">Receipt #: LF-${String(item.id).padStart(4, '0')}</p>
+                            <p style="margin: 2px 0;">Print Date: ${currentDate.toLocaleDateString()}</p>
+                            <p style="margin: 2px 0;">Print Time: ${currentDate.toLocaleTimeString()}</p>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h2 style="color: #2c3e50; margin: 0; font-size: 20px; background: #f8f9fa; padding: 12px; border-radius: 6px; border: 2px solid #e9ecef;">
+                            ${item.status === 'Found' ? '📋 LOST ITEM REGISTRATION RECEIPT' : '📋 ITEM RELEASE RECEIPT'}
+                        </h2>
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="color: #2c3e50; margin-bottom: 12px; font-size: 16px; border-bottom: 2px solid #3498db; padding-bottom: 5px;">📦 ITEM INFORMATION</h3>
+                        <table style="width: 100%; border-collapse: collapse; border: 2px solid #2c3e50; font-size: 12px;">
+                            <tbody>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa; width: 35%;">Item Name:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.name}</td></tr>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Category:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.category}</td></tr>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Description:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.description || 'N/A'}</td></tr>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Found Location:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.foundLocation}</td></tr>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Found Date & Time:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.foundDate} ${item.foundTime}</td></tr>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Found By (Staff):</td><td style="padding: 8px; border: 1px solid #ddd;">${item.foundBy}</td></tr>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Department:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.department || 'N/A'}</td></tr>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Current Status:</td><td style="padding: 8px; border: 1px solid #ddd; color: #3498db; font-weight: bold;">${item.status}</td></tr>
+                                ${item.issuedTo ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Issued To:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.issuedTo}</td></tr>` : ''}
+                                ${item.issuedDate ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Issue Date & Time:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.issuedDate} ${item.issuedTime}</td></tr>` : ''}
+                                ${item.guestDetails ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Additional Details:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.guestDetails}</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    ${item.receiverDetails ? `
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="color: #2c3e50; margin-bottom: 12px; font-size: 16px; border-bottom: 2px solid #3498db; padding-bottom: 5px;">📋 RECEIVED BY LOST & FOUND DEPARTMENT</h3>
+                        <table style="width: 100%; border-collapse: collapse; border: 2px solid #2c3e50; font-size: 12px; background: #f0f8ff;">
+                            <tbody>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa; width: 35%;">Receiver Name:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.receiverDetails.name}</td></tr>
+                                ${item.receiverDetails.employeeId ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Employee ID:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.receiverDetails.employeeId}</td></tr>` : ''}
+                                ${item.receiverDetails.department ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Department:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.receiverDetails.department}</td></tr>` : ''}
+                                ${item.receiverDetails.phone ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Phone:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.receiverDetails.phone}</td></tr>` : ''}
+                                ${item.receiverDetails.email ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Email:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.receiverDetails.email}</td></tr>` : ''}
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Received Date & Time:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.receiverDetails.receivedDate} ${item.receiverDetails.receivedTime}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    ` : ''}
+
+                    ${item.recipientDetails ? `
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="color: #2c3e50; margin-bottom: 12px; font-size: 16px; border-bottom: 2px solid #3498db; padding-bottom: 5px;">
+                            ${item.recipientDetails.type === 'staff' ? '👨‍💼 STAFF RECIPIENT DETAILS' : '👤 GUEST RECIPIENT DETAILS'}
+                        </h3>
+                        <table style="width: 100%; border-collapse: collapse; border: 2px solid #2c3e50; font-size: 12px;">
+                            <tbody>
+                                <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa; width: 35%;">Recipient Name:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.recipientDetails.name}</td></tr>
+                                ${item.recipientDetails.type === 'staff' ? `
+                                    ${item.recipientDetails.department ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Department:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.recipientDetails.department}</td></tr>` : ''}
+                                    ${item.recipientDetails.employeeId ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Employee ID:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.recipientDetails.employeeId}</td></tr>` : ''}
+                                    ${item.recipientDetails.reason ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Reason:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.recipientDetails.reason}</td></tr>` : ''}
+                                ` : `
+                                    ${item.recipientDetails.room ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Room Number:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.recipientDetails.room}</td></tr>` : ''}
+                                    ${item.recipientDetails.idNumber ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">ID Number:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.recipientDetails.idNumber}</td></tr>` : ''}
+                                    ${item.recipientDetails.issuedBy ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Issued By:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.recipientDetails.issuedBy}</td></tr>` : ''}
+                                `}
+                                ${item.recipientDetails.phone ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Phone Number:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.recipientDetails.phone}</td></tr>` : ''}
+                                ${item.recipientDetails.email ? `<tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold; background: #f8f9fa;">Email:</td><td style="padding: 8px; border: 1px solid #ddd;">${item.recipientDetails.email}</td></tr>` : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                    ` : ''}
+
+                    <div style="margin-bottom: 25px; border: 2px solid #2c3e50; padding: 15px; background: #f8f9fa;">
+                        <h3 style="color: #2c3e50; margin-bottom: 15px; text-align: center; font-size: 16px;">✍️ AUTHORIZATION & SIGNATURES</h3>
+                        
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; gap: 10mm;">
+                            <div style="flex: 1; text-align: center; min-width: 0;">
+                                <div style="border-bottom: 2px solid #2c3e50; height: 50px; margin-bottom: 8px; background: white;"></div>
+                                <p style="margin: 0; font-weight: bold; color: #2c3e50; font-size: 11px;">Report Designer</p>
+                                <p style="margin: 2px 0 0 0; font-size: 10px; color: #666; word-wrap: break-word;">
+                                    ${item.reportDesigner || 'N/A'}
+                                </p>
+                                <p style="margin: 2px 0 0 0; font-size: 9px; color: #999;">Signature & Date</p>
+                            </div>
+                            <div style="flex: 1; text-align: center; min-width: 0;">
+                                <div style="border-bottom: 2px solid #2c3e50; height: 50px; margin-bottom: 8px; background: white;"></div>
+                                <p style="margin: 0; font-weight: bold; color: #2c3e50; font-size: 11px;">Handed Over By</p>
+                                <p style="margin: 2px 0 0 0; font-size: 10px; color: #666; word-wrap: break-word;">
+                                    ${item.handedOverBy || item.foundBy || 'N/A'}
+                                </p>
+                                <p style="margin: 2px 0 0 0; font-size: 9px; color: #999;">Signature & Date</p>
+                            </div>
+                            <div style="flex: 1; text-align: center; min-width: 0;">
+                                <div style="border-bottom: 2px solid #2c3e50; height: 50px; margin-bottom: 8px; background: white;"></div>
+                                <p style="margin: 0; font-weight: bold; color: #2c3e50; font-size: 11px;">Authorized By</p>
+                                <p style="margin: 2px 0 0 0; font-size: 10px; color: #666; word-wrap: break-word;">
+                                    ${item.authorizedBy || 'N/A'}
+                                </p>
+                                <p style="margin: 2px 0 0 0; font-size: 9px; color: #999;">Signature & Date</p>
+                            </div>
+                        </div>
+
+                        ${item.status !== 'Found' ? `
+                        <div style="margin-top: 15px; padding: 12px; background: white; border-radius: 4px; border: 1px solid #ddd;">
+                            <h4 style="margin: 0 0 8px 0; color: #2c3e50; font-size: 12px;">
+                                ${item.status === 'Issued to Guest' ? '👤 Guest Acknowledgment:' : '👨‍💼 Staff Acknowledgment:'}
+                            </h4>
+                            <p style="margin: 0; font-size: 10px; line-height: 1.4; color: #666;">
+                                I acknowledge that I have received the above-mentioned item(s) from the hotel's Lost & Found department. 
+                                ${item.status === 'Issued to Guest' ? 'I confirm that this item belongs to me and I take full responsibility for it from this point forward.' : 'I confirm receipt of this item for the stated purpose and will handle it according to hotel policy.'}
+                            </p>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between;">
+                                <div style="width: 45%;">
+                                    <div style="border-bottom: 1px solid #999; height: 30px; margin-bottom: 5px;"></div>
+                                    <p style="margin: 0; font-size: 9px; color: #666;">Recipient Signature</p>
+                                </div>
+                                <div style="width: 45%;">
+                                    <div style="border-bottom: 1px solid #999; height: 30px; margin-bottom: 5px;"></div>
+                                    <p style="margin: 0; font-size: 9px; color: #666;">Date</p>
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    ${item.status === 'Found' ? `
+                    <div style="margin-bottom: 20px; padding: 12px; background: #fff3cd; border: 2px solid #ffc107; border-radius: 6px;">
+                        <h4 style="margin: 0 0 8px 0; color: #856404; font-size: 12px;">⚠️ IMPORTANT NOTICE:</h4>
+                        <p style="margin: 0; font-size: 11px; line-height: 1.4; color: #856404;">
+                            • Items not claimed within 30 days will be disposed of as per hotel policy<br>
+                            • Please bring this receipt when claiming your item<br>
+                            • Contact the Lost & Found department for any inquiries<br>
+                            • This receipt serves as proof of item registration
+                        </p>
+                    </div>
+                    ` : ''}
+
+                    <div style="position: absolute; bottom: 15mm; left: 15mm; right: 15mm; border-top: 2px solid #2c3e50; padding-top: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px;">
+                            <div style="text-align: left; color: #666;">
+                                <p style="margin: 0; font-weight: bold; color: #3498db;">Professional Service</p>
+                                <p style="margin: 1px 0;">24/7 Guest Support</p>
+                                <p style="margin: 1px 0;">Quality Assurance</p>
+                                <p style="margin: 1px 0;">Your Satisfaction Guaranteed</p>
+                            </div>
+                            
+                            <div style="text-align: center; color: #666;">
+                                <p style="margin: 0; font-weight: bold;">Thank you for choosing</p>
+                                <p style="margin: 1px 0; color: #3498db; font-weight: bold;">${hotelInfo.name || 'Grand Hotel'}</p>
+                                <p style="margin: 1px 0;">We value your trust</p>
+                            </div>
+                            
+                            <div style="text-align: right; color: #666;">
+                                <p style="margin: 0; font-size: 9px;">System Developed by:</p>
+                                <p style="margin: 1px 0; font-weight: bold; color: #3498db;">SWAG Solutions</p>
+                                <p style="margin: 1px 0; font-size: 9px;">Professional Hotel Software</p>
+                                <p style="margin: 1px 0; font-size: 9px;">www.swagsolutions.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('printArea').innerHTML = printContent;
+            window.print();
+        }
+
+        function deleteItem(itemId) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                items = items.filter(item => item.id !== itemId);
+                updateDisplay();
+            }
+        }
+
+        function downloadExcel() {
+            if (items.length === 0) {
+                alert('No items to export!');
+                return;
+            }
+            
+            const excelData = items.map(item => ({
+                ID: item.id,
+                ItemName: item.name,
+                Category: item.category,
+                Description: item.description,
+                FoundLocation: item.foundLocation,
+                FoundDate: item.foundDate,
+                FoundTime: item.foundTime,
+                FoundBy: item.foundBy,
+                Department: item.department,
+                ReportDesigner: item.reportDesigner,
+                ReceiverDetails: item.receiverDetails ? JSON.stringify(item.receiverDetails) : '',
+                HandedOverBy: item.handedOverBy,
+                AuthorizedBy: item.authorizedBy,
+                Status: item.status,
+                IssuedTo: item.issuedTo,
+                IssuedDate: item.issuedDate,
+                IssuedTime: item.issuedTime,
+                RecipientDetails: item.recipientDetails ? JSON.stringify(item.recipientDetails) : '',
+                GuestDetails: item.guestDetails
+            }));
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(excelData);
+            
+            XLSX.utils.book_append_sheet(wb, ws, 'Lost and Found');
+            
+            const filename = `lost_and_found_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, filename);
+        }
+
+        function clearData() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                items = [];
+                updateDisplay();
+            }
+        }
+    </script>
+</body>
+</html>
